@@ -1,0 +1,19 @@
+{
+  "_captured_at": "2026-12-30T07:49:20.554980Z",
+  "_captured_run_id": "r_335f2e232a5f496780d697b087476ff3",
+  "status": "ok",
+  "exit_code": 0,
+  "log_contains": [
+    "NOTE: PROC LOGISTIC is modeling the probability that Churn='Yes'.",
+    "NOTE: There were 90 observations read from the data set WORK.TELCO_CUST_CHURN.",
+    "NOTE: PROCEDURE LOGISTIC used (Total process time):"
+  ],
+  "log_does_not_contain": [
+    "ERROR:",
+    "[JENNER-ERROR"
+  ],
+  "diagnostics": {
+    "parse_warnings": [],
+    "runtime_warnings": []
+  }
+}

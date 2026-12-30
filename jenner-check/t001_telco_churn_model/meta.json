@@ -1,0 +1,7 @@
+{
+  "bundle": "t001_telco_churn_model",
+  "source_file": "SAS Code.sas",
+  "source_blob_sha": "f26c51ae7fc7c0da9abe7b2ed6fafb9cea852cb1",
+  "source_commit": "ff0dfe5025015c009e5738e599fae6390cf77c90",
+  "notes": "Full churn script (means by churn, dummy coding, five PROC LOGISTIC models, PROC CORR). The PROC IMPORT of a local xlsx is replaced by a 90-row inline sample with the same columns; the stray variable list left as bare text in the original is omitted."
+}
