@@ -1,0 +1,271 @@
+1          /* cap input rows for the captured run */
+2          options obs=100;
+NOTE: Option OBS changed to 100.
+3          /* Telco churn data. The author's PROC IMPORT reads an xlsx that is not in the repo, so a sample with the same columns is loaded inline. */
+4          data telco_cust_churn;
+5          infile datalines dlm='|' dsd truncover;
+6          length customerID $4 gender $6 Partner $3 Dependents $3 PhoneService $3 MultipleLines $16 InternetService $11
+7           OnlineSecurity $19 OnlineBackup $19 DeviceProtection $19 TechSupport $19 StreamingTV $19 StreamingMovies $19
+8           Contract $14 PaperlessBilling $3 PaymentMethod $25 TotalCharges $10 Churn $3;
+9          input customerID $ gender $ Partner $ Dependents $ tenure PhoneService $ MultipleLines $ InternetService $
+10          OnlineSecurity $ OnlineBackup $ DeviceProtection $ TechSupport $ StreamingTV $ StreamingMovies $
+11          Contract $ PaperlessBilling $ PaymentMethod $ MonthlyCharges TotalCharges $ Churn $;
+12         datalines;
+103        ;
+104        run;
+
+NOTE: The data set WORK.TELCO_CUST_CHURN has 90 observations and 20 variables.
+NOTE: DATA statement used (Total process time):
+      real time           0.00 seconds
+      cpu time            0.00 seconds
+      
+
+105
+106        proc contents data=telco_cust_churn;
+107        run;
+NOTE: PROCEDURE CONTENTS used (Total process time):
+      real time           0.00 seconds
+      cpu time            0.00 seconds
+      
+
+108
+109        /*converting total_charges from character to numerical decimal(as import function is treating it as character)*/
+110        data telco_cust_churn;
+111        set telco_cust_churn;
+112        Total_Charges=input(TotalCharges,best8.);
+113        run;
+
+NOTE: There were 90 observations read from the data set WORK.TELCO_CUST_CHURN.
+NOTE: The data set WORK.TELCO_CUST_CHURN has 90 observations and 21 variables.
+NOTE: DATA statement used (Total process time):
+      real time           0.01 seconds
+      cpu time            0.01 seconds
+      
+
+114
+115        proc contents data=telco_cust_churn;
+116        run;
+NOTE: PROCEDURE CONTENTS used (Total process time):
+      real time           0.00 seconds
+      cpu time            0.00 seconds
+      
+
+117
+118        proc means data = telco_cust_churn;
+119        var tenure monthlycharges total_charges;
+120        class churn;
+121        output out = mean_churn;
+122        run;
+NOTE: There were 90 observations read from the data set WORK.TELCO_CUST_CHURN.
+NOTE: The data set WORK.MEAN_CHURN has 15 observations and 7 variables.
+NOTE: PROCEDURE MEANS used (Total process time):
+      real time           0.00 seconds
+      cpu time            0.00 seconds
+      
+
+123
+124        data mean_churn;
+125        set mean_churn;
+126        where _TYPE_ <> 0;
+127        run;
+
+NOTE: There were 10 observations read from the data set WORK.MEAN_CHURN.
+      WHERE _TYPE_ not = 0;
+NOTE: The data set WORK.MEAN_CHURN has 10 observations and 7 variables.
+NOTE: DATA statement used (Total process time):
+      real time           0.00 seconds
+      cpu time            0.00 seconds
+      
+
+128
+129        data mean_churn;
+130        set mean_churn;
+131        where _STAT_ = "MEAN";
+132        run;
+
+NOTE: There were 2 observations read from the data set WORK.MEAN_CHURN.
+      WHERE _STAT_='MEAN';
+NOTE: The data set WORK.MEAN_CHURN has 2 observations and 7 variables.
+NOTE: DATA statement used (Total process time):
+      real time           0.00 seconds
+      cpu time            0.00 seconds
+      
+
+133
+134        proc transpose data=mean_churn
+135        out=mean_churn1;
+136        run;
+NOTE: The data set WORK.MEAN_CHURN1 has 5 observations and 3 variables.
+NOTE: PROCEDURE TRANSPOSE used (Total process time):
+      real time           0.00 seconds
+      cpu time            0.00 seconds
+      
+
+137
+138        proc print data=mean_churn1;
+139        run;
+
+NOTE: There were 5 observations read from the data set WORK.MEAN_CHURN1.
+NOTE: PROCEDURE PRINT used (Total process time):
+      real time           0.00 seconds
+      cpu time            0.00 seconds
+      
+
+140
+141        data mean_churn1;
+142        set mean_churn1(firstobs=3);
+143        run;
+
+NOTE: There were 3 observations read from the data set WORK.MEAN_CHURN1.
+NOTE: The data set WORK.MEAN_CHURN1 has 3 observations and 3 variables.
+NOTE: DATA statement used (Total process time):
+      real time           0.00 seconds
+      cpu time            0.00 seconds
+      
+
+144
+145        proc print data=mean_churn1;
+146        run;
+
+NOTE: There were 3 observations read from the data set WORK.MEAN_CHURN1.
+NOTE: PROCEDURE PRINT used (Total process time):
+      real time           0.00 seconds
+      cpu time            0.00 seconds
+      
+
+147
+148        data mean_churn2;
+149        set mean_churn1;
+150        pcnt_diff = (COL1-COL2)/COL1;
+151        run;
+
+NOTE: There were 3 observations read from the data set WORK.MEAN_CHURN1.
+NOTE: The data set WORK.MEAN_CHURN2 has 3 observations and 4 variables.
+NOTE: DATA statement used (Total process time):
+      real time           0.00 seconds
+      cpu time            0.00 seconds
+      
+
+152
+153        proc sort data = mean_churn2;
+154        by descending pcnt_diff ;
+155        run;
+NOTE: There were 3 observations read from the data set WORK.MEAN_CHURN2.
+NOTE: The data set WORK.MEAN_CHURN2 has 3 observations and 4 variables.
+NOTE: PROCEDURE SORT used (Total process time):
+      real time           0.00 seconds
+      cpu time            0.00 seconds
+      
+
+156
+157
+158        proc print data=mean_churn2;
+159        run;
+
+NOTE: There were 3 observations read from the data set WORK.MEAN_CHURN2.
+NOTE: PROCEDURE PRINT used (Total process time):
+      real time           0.00 seconds
+      cpu time            0.00 seconds
+      
+
+160        /* maximum percent diff tenure, then total and then monthly*/
+161
+162        data telco_cust_churn;
+163        set telco_cust_churn;
+164        if gender='Female' then gender_fem=1; else gender_fem=0;
+165        if Partner='Yes' then Part=1; else Part=0;
+166        if Dependents='Yes' then Dep=1; else Dep=0;
+167        if PhoneService='Yes' then PS=1; else PS=0;
+168        if MultipleLines='Yes' then ML_Y=1; else ML_Y=0;
+169        if MultipleLines='No' then ML_N=1; else ML_N=0;
+170        if InternetService='Fiber optic' then IS_FO=1; else IS_FO=0;
+171        if InternetService='DSL' then IS_D=1; else IS_D=0;
+172        if OnlineSecurity='Yes' then OS_Y=1; else OS_Y=0;
+173        if OnlineSecurity='No' then OS_N=1; else OS_N=0;
+174        if DeviceProtection='Yes' then DP_Y=1; else DP_Y=0;
+175        if DeviceProtection='No' then DP_N=1; else DP_N=0;
+176        if OnlineBackup='Yes' then OB_Y=1; else OB_Y=0;
+177        if OnlineBackup='No' then OB_N=1; else OB_N=0;
+178        if TechSupport='Yes' then TS_Y=1; else TS_Y=0;
+179        if TechSupport='No' then TS_N=1; else TS_N=0;
+180        if StreamingTV='Yes' then ST_Y=1; else ST_Y=0;
+181        if StreamingTV='No' then ST_N=1; else ST_N=0;
+182        if StreamingMovies='Yes' then SM_Y=1; else SM_Y=0;
+183        if StreamingMovies='No' then SM_N=1; else SM_N=0;
+184        if Contract='One year' then Con_1=1; else Con_1=0;
+185        if Contract='Two year' then Con_2=1; else Con_2=0;
+186        if PaperlessBilling='Yes' then PB=1; else PB=0;
+187        if PaymentMethod='Mailed check' then PM_Mail=1; else PM_Mail=0;
+188        if PaymentMethod='Electronic check' then PM_Elec=1; else PM_Elec=0;
+189        if PaymentMethod='Bank transfer (automatic)' then PM_BT=1; else PM_BT=0;
+190        run;
+
+NOTE: There were 90 observations read from the data set WORK.TELCO_CUST_CHURN.
+NOTE: The data set WORK.TELCO_CUST_CHURN has 90 observations and 47 variables.
+NOTE: DATA statement used (Total process time):
+      real time           0.01 seconds
+      cpu time            0.01 seconds
+      
+
+191
+192
+193        proc logistic data=telco_cust_churn descending;
+194        model churn= gender_fem  Part Dep PS ML_Y ML_N IS_FO IS_D OS_Y OS_N DP_Y DP_N OB_Y OB_N TS_Y TS_N ST_Y ST_N SM_Y SM_N Con_1 Con_2 PB PM_Mail PM_Elec PM_BT tenure Total_Charges MonthlyCharges;
+195        run;
+NOTE: PROC LOGISTIC is modeling the probability that Churn='Yes'.
+NOTE: Convergence criterion (GCONV=1E-8) satisfied.
+NOTE: There were 90 observations read from the data set WORK.TELCO_CUST_CHURN.
+NOTE: PROCEDURE LOGISTIC used (Total process time):
+      real time           0.01 seconds
+      cpu time            0.01 seconds
+      
+
+196
+197        proc corr data=telco_cust_churn;
+198        var tenure monthlycharges total_charges;
+199        run;
+NOTE: PROCEDURE CORR used (Total process time):
+      real time           0.00 seconds
+      cpu time            0.00 seconds
+      
+
+200
+201        /* removing monthly charges and total_cvharges( since tenure and total charges are corelated and monthly charges and total charges are corelated)*/
+202        proc logistic data=telco_cust_churn descending;
+203        model churn= gender_fem  Part Dep PS ML_Y ML_N IS_FO IS_D OS_Y OS_N DP_Y DP_N OB_Y OB_N TS_Y TS_N ST_Y ST_N SM_Y SM_N Con_1 Con_2 PB PM_Mail PM_Elec PM_BT tenure ;
+204        run;
+NOTE: PROC LOGISTIC is modeling the probability that Churn='Yes'.
+NOTE: Convergence criterion (GCONV=1E-8) satisfied.
+NOTE: There were 90 observations read from the data set WORK.TELCO_CUST_CHURN.
+NOTE: PROCEDURE LOGISTIC used (Total process time):
+      real time           0.00 seconds
+      cpu time            0.00 seconds
+      
+
+205
+206        /* removing tenure( since tenure and total charges are corelated and monthly charges and total charges are corelated)*/
+207        proc logistic data=telco_cust_churn descending;
+208        model churn= gender_fem  Part Dep PS ML_Y ML_N IS_FO IS_D OS_Y OS_N DP_Y DP_N OB_Y OB_N TS_Y TS_N ST_Y ST_N SM_Y SM_N Con_1 Con_2 PB PM_Mail PM_Elec PM_BT Total_Charges MonthlyCharges ;
+209        run;
+NOTE: PROC LOGISTIC is modeling the probability that Churn='Yes'.
+NOTE: Convergence criterion (GCONV=1E-8) satisfied.
+NOTE: There were 90 observations read from the data set WORK.TELCO_CUST_CHURN.
+NOTE: PROCEDURE LOGISTIC used (Total process time):
+      real time           0.00 seconds
+      cpu time            0.00 seconds
+      
+
+210
+211        /* monthly charges not significant since keeping tenure in my model and removing all these variables since they are linear combination of other variables*/
+212        proc logistic data=telco_cust_churn descending;
+213        model churn= gender_fem  Part Dep PS ML_Y IS_FO IS_D OS_Y  DP_Y  OB_Y  TS_Y  ST_Y  SM_Y  Con_1 Con_2 PB PM_Mail PM_Elec PM_BT tenure ;
+214        run;
+NOTE: PROC LOGISTIC is modeling the probability that Churn='Yes'.
+NOTE: Convergence criterion (GCONV=1E-8) satisfied.
+NOTE: There were 90 observations read from the data set WORK.TELCO_CUST_CHURN.
+NOTE: PROCEDURE LOGISTIC used (Total process time):
+      real time           0.00 seconds
+      cpu time            0.00 seconds
+      
+
+215
